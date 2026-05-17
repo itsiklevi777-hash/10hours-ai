@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 Hours a Week — Save Time with AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050808;
+    --green: #00E87A;
+    --green-dim: #00c868;
+    --green-glow: rgba(0,232,122,0.15);
+    --white: #f0f4f0;
+    --grey: #8a9490;
+    --card-bg: #0d1410;
+    --border: rgba(0,232,122,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── GLOW BG ── */
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 600px; height: 600px; background: rgba(0,232,122,0.07); top: -200px; left: -200px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(0,232,122,0.05); top: 300px; right: -150px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,232,122,0.08);
+    background: rgba(5,8,8,0.7);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .nav-cta {
+    background: var(--green);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 22px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .nav-cta:hover { background: var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: rgba(0,232,122,0.06);
+    padding: 6px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s ease forwards;
+    opacity: 0;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+    animation: fadeUp 0.8s 0.1s ease forwards;
+    opacity: 0;
+  }
+  .hero-title .accent { color: var(--green); }
+  .hero-title .line2 {
+    display: block;
+    color: var(--grey);
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .hero-sub {
+    font-size: 19px;
+    color: var(--grey);
+    line-height: 1.6;
+    max-width: 580px;
+    margin: 32px 0 48px;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+    opacity: 0;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 18px 40px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover {
+    background: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px rgba(0,232,122,0.2);
+  }
+  .btn-primary svg { transition: transform 0.2s; }
+  .btn-primary:hover svg { transform: translateX(4px); }
+
+  .btn-secondary {
+    color: var(--grey);
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(138,148,144,0.3);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .btn-secondary:hover { color: var(--white); border-color: var(--white); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    animation: fadeUp 0.8s 0.4s ease forwards;
+    opacity: 0;
+  }
+  .stat {
+    padding: 32px 40px;
+    border-right: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .stat:last-child { border-right: none; }
+  .stat:hover { background: var(--green-glow); }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    color: var(--green);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--grey);
+    margin-top: 6px;
+    display: block;
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION ── */
+  section {
+    padding: 100px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--green);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 17px;
+    color: var(--grey);
+    line-height: 1.7;
+    max-width: 560px;
+    margin-bottom: 60px;
+  }
+
+  /* ── PROBLEM/SOLUTION ── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 80px;
+  }
+
+  .problem-card {
+    background: var(--card-bg);
+    padding: 36px 32px;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: border-color 0.3s;
+  }
+  .problem-card:hover { border-color: var(--border); }
+  .problem-card.is-solution { border-color: var(--border); background: rgba(0,232,122,0.04); }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--grey);
+    margin-bottom: 20px;
+  }
+  .is-solution .card-label { color: var(--green); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .card-body {
+    font-size: 15px;
+    color: var(--grey);
+    line-height: 1.7;
+  }
+  .card-body li {
+    list-style: none;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-body li::before {
+    content: '✗';
+    color: #ff4444;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .is-solution .card-body li::before { content: '✓'; color: var(--green); }
+
+  /* ── CHAPTERS ── */
+  .chapters-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .chapter-item {
+    background: var(--card-bg);
+    padding: 28px 32px;
+    border: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .chapter-item:hover {
+    background: rgba(0,232,122,0.04);
+    border-color: var(--border);
+    transform: translateX(4px);
+  }
+  .chapter-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    opacity: 0.6;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .chapter-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .chapter-desc {
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.6;
+  }
+  .chapter-save {
+    margin-top: 10px;
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(0,232,122,0.08);
+    padding: 3px 10px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── AUDIENCE ── */
+  .audience-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+  .audience-card {
+    background: var(--card-bg);
+    padding: 40px 36px;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .audience-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .audience-card:hover::after { transform: scaleX(1); }
+  .audience-card:hover { border-color: var(--border); }
+
+  .audience-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .audience-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .audience-body {
+    font-size: 14px;
+    color: var(--grey);
+    line-height: 1.7;
+  }
+  .audience-save {
+    display: block;
+    margin-top: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  /* ── RCEF BOX ── */
+  .rcef-box {
+    border: 1px solid var(--border);
+    background: rgba(0,232,122,0.03);
+    padding: 48px;
+    margin: 60px 0;
+    position: relative;
+  }
+  .rcef-box::before {
+    content: 'RCEF FRAMEWORK';
+    position: absolute;
+    top: -10px;
+    left: 32px;
+    background: var(--black);
+    padding: 0 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.1em;
+  }
+  .rcef-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .rcef-item {
+    background: var(--card-bg);
+    padding: 28px 24px;
+    border: 1px solid rgba(255,255,255,0.04);
+    text-align: center;
+    transition: all 0.25s;
+  }
+  .rcef-item:hover {
+    background: rgba(0,232,122,0.06);
+    border-color: var(--border);
+  }
+  .rcef-letter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 48px;
+    color: var(--green);
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .rcef-word {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .rcef-desc {
+    font-size: 12px;
+    color: var(--grey);
+    line-height: 1.5;
+  }
+
+  /* ── ROI CALCULATOR ── */
+  .roi-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 56px 48px;
+    position: relative;
+    overflow: hidden;
+    margin: 60px 0;
+  }
+  .roi-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--green);
+  }
+  .roi-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    margin-bottom: 40px;
+  }
+  .roi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .roi-item { }
+  .roi-hours {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--grey);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .roi-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: var(--green);
+    line-height: 1;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .roi-label {
+    font-size: 13px;
+    color: var(--grey);
+  }
+  .roi-formula {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.8;
+  }
+  .roi-formula strong { color: var(--green); }
+
+  /* ── TESTIMONIAL ── */
+  .testimonial {
+    padding: 80px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .testi-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.04);
+    padding: 36px 32px;
+    transition: all 0.3s;
+  }
+  .testi-card:hover {
+    border-color: var(--border);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .testi-stars {
+    color: var(--green);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .testi-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--white);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+  .testi-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── FINAL CTA ── */
+  .final-cta {
+    padding: 120px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .final-cta::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,232,122,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+  .cta-title span { color: var(--green); }
+  .cta-sub {
+    font-size: 17px;
+    color: var(--grey);
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+  .cta-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .price-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--grey);
+    text-align: center;
+    margin-top: 20px;
+  }
+  .price-tag strong {
+    color: var(--green);
+    font-size: 18px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .footer-note {
+    font-size: 12px;
+    color: var(--grey);
+    opacity: 0.5;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 0 40px;
+    max-width: calc(1000px - 80px);
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .hero { padding: 100px 20px 60px; }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 20px; }
+    section { padding: 60px 20px; }
+    .problem-grid, .chapters-list, .audience-grid, .rcef-grid, .roi-grid,
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .testimonial { padding: 60px 20px; }
+    .final-cta { padding: 80px 20px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px 20px; text-align: center; }
+    .rcef-box { padding: 32px 20px; }
+    .roi-box { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">10hrs.ai</span>
+  <a href="#cta" class="nav-cta">Get the eBook →</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="glow-orb orb1"></div>
+  <div class="glow-orb orb2"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      New Release · 2025
+    </div>
+    <h1 class="hero-title">
+      <span>Stop Working<br><span class="accent">More.</span></span>
+      <span class="line2">Start Working Smarter.</span>
+    </h1>
+    <p class="hero-sub">
+      The complete AI formula that saves freelancers, consultants &amp; small business owners
+      <strong>10 hours every single week</strong> — starting day one.
+    </p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">
+        Get Free Access
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a href="#chapters" class="btn-secondary">See what's inside</a>
+    </div>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar reveal">
+  <div class="stat">
+    <span class="stat-num">10</span>
+    <span class="stat-label">Hours saved per week</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">480</span>
+    <span class="stat-label">Hours returned per year</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">$52K</span>
+    <span class="stat-label">Potential value at $100/hr</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">24</span>
+    <span class="stat-label">Chapters + appendices</span>
+  </div>
+</div>
+
+<!-- PROBLEM / SOLUTION -->
+<section>
+  <div class="section-tag">The Problem</div>
+  <h2 class="section-title reveal">Your day is full.<br>But not of the right things.</h2>
+  <p class="section-desc reveal">Most professionals spend more than half their day on work that AI could handle in seconds. Here's the shift that changes everything.</p>
+  <div class="problem-grid reveal">
+    <div class="problem-card">
+      <div class="card-label">Without this book</div>
+      <h3 class="card-title">The same costly habits</h3>
+      <ul class="card-body">
+        <li>45–60 min writing every proposal</li>
+        <li>28% of your day on email alone</li>
+        <li>Hours on research that leads nowhere</li>
+        <li>Content created from scratch every week</li>
+        <li>Meetings with no summaries, no follow-up</li>
+      </ul>
+    </div>
+    <div class="problem-card is-solution">
+      <div class="card-label">With this book</div>
+      <h3 class="card-title">10 hours back — every week</h3>
+      <ul class="card-body">
+        <li>Proposals in 12 minutes, not 60</li>
+        <li>Inbox handled in 60–90 seconds per email</li>
+        <li>Research sprint: full brief in 30 minutes</li>
+        <li>A week of content built in one Sunday hour</li>
+        <li>Meeting summary written in 2 minutes</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<span class="divider"></span>
+
+<!-- RCEF FRAMEWORK -->
+<section>
+  <div class="section-tag">The Framework</div>
+  <h2 class="section-title reveal">One framework.<br>Every prompt, done right.</h2>
+  <p class="section-desc reveal">The RCEF method is the single skill that shows up fastest on the clock. Master it once, use it forever.</p>
+  <div class="rcef-box reveal">
+    <div class="rcef-grid">
+      <div class="rcef-item">
+        <span class="rcef-letter">R</span>
+        <span class="rcef-word">Role</span>
+        <span class="rcef-desc">"You are a senior B2B consultant with 15 years of experience…"</span>
+      </div>
+      <div class="rcef-item">
+        <span class="rcef-letter">C</span>
+        <span class="rcef-word">Context</span>
+        <span class="rcef-desc">"I'm a startup founder selling software to logistics companies…"</span>
+      </div>
+      <div class="rcef-item">
+        <span class="rcef-letter">E</span>
+        <span class="rcef-word">Example</span>
+        <span class="rcef-desc">Paste a sample of good output you've written before.</span>
+      </div>
+      <div class="rcef-item">
+        <span class="rcef-letter">F</span>
+        <span class="rcef-word">Format</span>
+        <span class="rcef-desc">"3 versions, up to 5 lines each, professional but human."</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section>
+  <div class="section-tag">Who It's For</div>
+  <h2 class="section-title reveal">Built for how<br>you actually work.</h2>
+  <p class="section-desc reveal">Each chapter is standalone. Jump straight to your role and start saving time today.</p>
+  <div class="audience-grid reveal">
+    <div class="audience-card">
+      <span class="audience-icon">⚡</span>
+      <h3 class="audience-title">The Freelancer</h3>
+      <p class="audience-body">Proposals in 12 min. Client emails drafted in 90 seconds. LinkedIn post from a finished project in 5 minutes.</p>
+      <span class="audience-save">→ ~6 hrs saved/week</span>
+    </div>
+    <div class="audience-card">
+      <span class="audience-icon">🏗</span>
+      <h3 class="audience-title">Small Business Owner</h3>
+      <p class="audience-body">70% of customer inquiries become self-service. Full week of social content every Sunday in 1 hour. SOPs written automatically.</p>
+      <span class="audience-save">→ ~8 hrs saved/week</span>
+    </div>
+    <div class="audience-card">
+      <span class="audience-icon">🎯</span>
+      <h3 class="audience-title">The Consultant</h3>
+      <p class="audience-body">Full research sprint in 30 minutes. SWOT in 15 min. Professional report drafted — you edit, not write.</p>
+      <span class="audience-save">→ ~7 hrs saved/week</span>
+    </div>
+    <div class="audience-card">
+      <span class="audience-icon">📈</span>
+      <h3 class="audience-title">Digital Marketer</h3>
+      <p class="audience-body">1 blog post → 15+ pieces of content. A/B ad copy in 3 minutes. Full SEO package in one chat.</p>
+      <span class="audience-save">→ ~10 hrs saved/week</span>
+    </div>
+  </div>
+</section>
+
+<span class="divider"></span>
+
+<!-- CHAPTERS -->
+<section id="chapters">
+  <div class="section-tag">Inside the Book</div>
+  <h2 class="section-title reveal">24 chapters.<br>Zero fluff.</h2>
+  <p class="section-desc reveal">Every chapter is a working system you can implement the same day you read it.</p>
+  <div class="chapters-list reveal">
+    <div class="chapter-item">
+      <span class="chapter-num">01</span>
+      <div>
+        <div class="chapter-name">Not a Tool, a Worker</div>
+        <div class="chapter-desc">The mindset shift from "asking AI" to "training your AI clone"</div>
+        <span class="chapter-save">Saves up to 10 hrs/week</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">02</span>
+      <div>
+        <div class="chapter-name">The Time Audit</div>
+        <div class="chapter-desc">60-minute exercise that reveals exactly where your hours go</div>
+        <span class="chapter-save">Finds your hidden 80%</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">03</span>
+      <div>
+        <div class="chapter-name">The Stack of 5</div>
+        <div class="chapter-desc">5 tools that return 80% of your time. Priced, compared, decided.</div>
+        <span class="chapter-save">Stops tool-chasing</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">04</span>
+      <div>
+        <div class="chapter-name">The RCEF Framework</div>
+        <div class="chapter-desc">The one prompt method that works for every task, every time</div>
+        <span class="chapter-save">Works in any tool</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">10</span>
+      <div>
+        <div class="chapter-name">Zero-Effort Email</div>
+        <div class="chapter-desc">Write any email in 60–90 seconds. 12 ready templates.</div>
+        <span class="chapter-save">Saves 5+ hrs/week</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">11</span>
+      <div>
+        <div class="chapter-name">Content at Scale</div>
+        <div class="chapter-desc">The Content Engine: a week of content in one Sunday hour</div>
+        <span class="chapter-save">Content ×10 output</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">13</span>
+      <div>
+        <div class="chapter-name">Automations While You Sleep</div>
+        <div class="chapter-desc">5 no-code automations. Set up once, run forever.</div>
+        <span class="chapter-save">Passive time savings</span>
+      </div>
+    </div>
+    <div class="chapter-item">
+      <span class="chapter-num">15–16</span>
+      <div>
+        <div class="chapter-name">The 30-Day Plan + ROI</div>
+        <div class="chapter-desc">Day-by-day implementation. Turn hours saved into real money.</div>
+        <span class="chapter-save">$52K–$104K/year value</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROI -->
+<section>
+  <div class="roi-box reveal">
+    <div class="roi-title">The numbers are hard to ignore.</div>
+    <div class="roi-grid">
+      <div class="roi-item">
+        <span class="roi-hours">at $100/hr</span>
+        <span class="roi-value">$52,000</span>
+        <span class="roi-label">per year in potential value</span>
+      </div>
+      <div class="roi-item">
+        <span class="roi-hours">at $200/hr</span>
+        <span class="roi-value">$104,000</span>
+        <span class="roi-label">per year in potential value</span>
+      </div>
+      <div class="roi-item">
+        <span class="roi-hours">tool cost</span>
+        <span class="roi-value">$240</span>
+        <span class="roi-label">per year, total stack</span>
+      </div>
+    </div>
+    <div class="roi-formula">
+      Your formula: <strong>(Hours saved/week × hourly rate × 52) − $240</strong> = net annual AI ROI
+    </div>
+  </div>
+</section>
+
+<span class="divider"></span>
+
+<!-- TESTIMONIALS -->
+<div class="testimonial">
+  <div class="section-tag" style="max-width:1000px;margin:0 auto 40px;">What readers say</div>
+  <div class="testimonial-grid reveal">
+    <div class="testi-card">
+      <span class="testi-stars">★★★★★</span>
+      <p class="testi-text">"I implemented the proposal prompt on day one. Cut my writing time from 55 minutes to under 15. That's 3 hours back every single week."</p>
+      <span class="testi-author">Sarah K. — UX Freelancer</span>
+    </div>
+    <div class="testi-card">
+      <span class="testi-stars">★★★★★</span>
+      <p class="testi-text">"The Content Engine alone justified everything. I now produce a full week of social content every Sunday in about 50 minutes. My engagement doubled."</p>
+      <span class="testi-author">Marcus T. — Digital Agency Owner</span>
+    </div>
+    <div class="testi-card">
+      <span class="testi-stars">★★★★★</span>
+      <p class="testi-text">"The consultant chapter is worth more than any $3K course I've taken. The research sprint method changed how I prep for every client meeting."</p>
+      <span class="testi-author">Rachel M. — Strategy Consultant</span>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final-cta" id="cta">
+  <h2 class="cta-title reveal">
+    10 hours a week.<br><span>Starting this Sunday.</span>
+  </h2>
+  <p class="cta-sub reveal">
+    Pick your biggest recurring task. Build one prompt.<br>Measure the time saved. Then repeat.
+  </p>
+  <div class="cta-buttons reveal">
+    <a href="#" class="btn-primary" style="font-size:18px; padding:22px 52px;">
+      Get the eBook Now
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+  <div class="price-tag reveal">
+    <strong>Free</strong> — or name your price. No fluff. No upsells. Just the formula.
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">10 Hours a Week · 2025</span>
+  <span class="footer-note">Created with AI assistance — which only proves the point.</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
